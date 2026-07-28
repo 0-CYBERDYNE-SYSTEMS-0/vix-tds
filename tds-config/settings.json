@@ -1,0 +1,19 @@
+{
+  "agent": "general",
+  "elevenlabs": {
+    "agent_id": "agent_7501kqrztj1te17ssqz5wqpnvkf3",
+    "auth_mode": "public"
+  },
+  "features": {
+    "close_all_sessions_on_quit": false,
+    "read_agents_md": true,
+    "read_claude_md": true,
+    "show_thinking": false,
+    "telemetry": true,
+    "tool_orchestrator": false
+  },
+  "logs": {
+    "retention_days": 10
+  },
+  "version": 1
+}

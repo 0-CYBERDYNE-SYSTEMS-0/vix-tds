@@ -1,0 +1,78 @@
+name: TDS release
+
+on:
+  push:
+    tags:
+      - "v*-tds.*"
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Verify release tag
+        run: |
+          version="$(sed -n 's/.*"distribution_version": "\([^"]*\)".*/\1/p' tds-config/manifest.json)"
+          test "$GITHUB_REF_NAME" = "$version"
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --title "VIX TDS $GITHUB_REF_NAME"
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14
+            goos: darwin
+            goarch: arm64
+          - runner: ubuntu-24.04
+            goos: linux
+            goarch: amd64
+          - runner: ubuntu-24.04-arm
+            goos: linux
+            goarch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Verify native runner
+        run: |
+          test "$(go env GOOS)" = "${{ matrix.goos }}"
+          test "$(go env GOARCH)" = "${{ matrix.goarch }}"
+      - name: Build and package
+        run: |
+          version="$GITHUB_REF_NAME"
+          package="vix-tds-${version}-${{ matrix.goos }}-${{ matrix.goarch }}"
+          mkdir -p "release/$package/bin"
+          ./script/build-tds.sh --output "release/$package/bin"
+          cp -R tds-config "release/$package/tds-config"
+          cp script/install-tds.sh "release/$package/install.sh"
+          cp script/verify-tds.sh "release/$package/verify.sh"
+          chmod +x "release/$package/install.sh" "release/$package/verify.sh"
+          tar -C release -czf "release/$package.tar.gz" "$package"
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd release && sha256sum "$package.tar.gz" > "$package.tar.gz.sha256")
+          else
+            (cd release && shasum -a 256 "$package.tar.gz" > "$package.tar.gz.sha256")
+          fi
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" \
+            release/*.tar.gz \
+            release/*.sha256 \
+            --clobber

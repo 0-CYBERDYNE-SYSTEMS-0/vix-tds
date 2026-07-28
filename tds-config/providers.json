@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "providers": [
+    {
+      "id": "anthropic",
+      "models": [
+        { "spec": "anthropic/claude-opus-5", "display_name": "Claude Opus 5", "context_window": 200000 },
+        { "spec": "anthropic/claude-fable-5", "display_name": "Claude Fable 5", "context_window": 200000 },
+        { "spec": "anthropic/claude-haiku-4-5-20251001", "display_name": "Claude Haiku 4.5", "context_window": 200000 },
+        { "spec": "anthropic/claude-opus-4-1-20250805", "display_name": "Claude Opus 4.1", "context_window": 200000 },
+        { "spec": "anthropic/claude-opus-4-5-20251101", "display_name": "Claude Opus 4.5", "context_window": 200000 },
+        { "spec": "anthropic/claude-opus-4-6", "display_name": "Claude Opus 4.6", "context_window": 200000 },
+        { "spec": "anthropic/claude-opus-4-7", "display_name": "Claude Opus 4.7", "context_window": 200000 },
+        { "spec": "anthropic/claude-opus-4-8", "display_name": "Claude Opus 4.8", "context_window": 200000 },
+        { "spec": "anthropic/claude-sonnet-4-5-20250929", "display_name": "Claude Sonnet 4.5", "context_window": 200000 },
+        { "spec": "anthropic/claude-sonnet-4-6", "display_name": "Claude Sonnet 4.6", "context_window": 200000 },
+        { "spec": "anthropic/claude-sonnet-5", "display_name": "Claude Sonnet 5", "context_window": 200000 }
+      ]
+    },
+    {
+      "id": "kimi-coding",
+      "display_name": "Kimi (Coding Plan)",
+      "model_prefix": "kimi-coding",
+      "wire_format": "messages",
+      "inference": {
+        "base_url": "https://api.kimi.com/coding",
+        "auth_scheme": "bearer",
+        "headers": {
+          "User-Agent": "claude-code/1.0",
+          "x-api-source": "claude_code"
+        }
+      },
+      "credential_methods": [
+        { "kind": "api_key", "env_var": "KIMI_API_KEY", "base_url": "https://api.kimi.com/coding" }
+      ],
+      "models": [
+        { "spec": "kimi-coding/k3", "display_name": "Kimi K3" },
+        { "spec": "kimi-coding/k3-256k", "display_name": "Kimi K3 256K", "context_window": 256000 },
+        { "spec": "kimi-coding/kimi-for-coding", "display_name": "Kimi For Coding", "context_window": 256000 },
+        { "spec": "kimi-coding/kimi-for-coding-highspeed", "display_name": "Kimi For Coding Highspeed", "context_window": 256000 }
+      ]
+    },
+    {
+      "id": "stepfun",
+      "display_name": "StepFun",
+      "model_prefix": "stepfun",
+      "wire_format": "chat_completions",
+      "inference": {
+        "base_url": "https://api.stepfun.ai/step_plan/v1",
+        "auth_scheme": "bearer"
+      },
+      "credential_methods": [
+        { "kind": "api_key", "env_var": "STEPFUN_API_KEY" }
+      ],
+      "models": [
+        { "spec": "stepfun/step-3.5-flash", "display_name": "Step 3.5 Flash", "context_window": 128000 },
+        { "spec": "stepfun/step-3.5-flash-2603", "display_name": "Step 3.5 Flash 2603", "context_window": 128000 },
+        { "spec": "stepfun/step-3.7-flash", "display_name": "Step 3.7 Flash", "context_window": 128000 }
+      ]
+    },
+    {
+      "id": "qwen-token-plan",
+      "display_name": "Qwen Cloud (Token Plan)",
+      "model_prefix": "qwen-token-plan",
+      "wire_format": "messages",
+      "inference": {
+        "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic",
+        "auth_scheme": "x-api-key"
+      },
+      "credential_methods": [
+        { "kind": "api_key", "env_var": "QWEN_TOKEN_PLAN_API_KEY", "keyring": "qwen-token-plan-api-key", "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic" }
+      ],
+      "models": [
+        { "spec": "qwen-token-plan/qwen3.8-max-preview", "display_name": "Qwen3.8 Max Preview" },
+        { "spec": "qwen-token-plan/qwen3.7-max", "display_name": "Qwen3.7 Max", "context_window": 1000000 },
+        { "spec": "qwen-token-plan/qwen3.7-plus", "display_name": "Qwen3.7 Plus", "context_window": 1000000 },
+        { "spec": "qwen-token-plan/qwen3.6-flash", "display_name": "Qwen3.6 Flash", "context_window": 1000000 },
+        { "spec": "qwen-token-plan/glm-5.2", "display_name": "GLM 5.2", "context_window": 1000000 },
+        { "spec": "qwen-token-plan/deepseek-v4-pro", "display_name": "DeepSeek V4 Pro", "context_window": 163840 }
+      ]
+    },
+    {
+      "id": "clinepass",
+      "display_name": "Cline Pass",
+      "model_prefix": "clinepass",
+      "wire_format": "chat_completions",
+      "inference": {
+        "base_url": "https://api.cline.bot/api/v1",
+        "auth_scheme": "bearer"
+      },
+      "credential_methods": [
+        { "kind": "api_key", "env_var": "CLINE_PASS_API_KEY" }
+      ],
+      "models": [
+        { "spec": "clinepass/cline-pass/glm-5.2", "display_name": "GLM 5.2 (ClinePass)" },
+        { "spec": "clinepass/cline-pass/kimi-k3", "display_name": "Kimi K3 (ClinePass)" },
+        { "spec": "clinepass/cline-pass/kimi-k2.7-code", "display_name": "Kimi K2.7 Code (ClinePass)" },
+        { "spec": "clinepass/cline-pass/kimi-k2.6", "display_name": "Kimi K2.6 (ClinePass)", "context_window": 256000 },
+        { "spec": "clinepass/cline-pass/deepseek-v4-pro", "display_name": "DeepSeek V4 Pro (ClinePass)" },
+        { "spec": "clinepass/cline-pass/deepseek-v4-flash", "display_name": "DeepSeek V4 Flash (ClinePass)", "context_window": 128000 },
+        { "spec": "clinepass/cline-pass/mimo-v2.5", "display_name": "MiMo V2.5 (ClinePass)" },
+        { "spec": "clinepass/cline-pass/mimo-v2.5-pro", "display_name": "MiMo V2.5 Pro (ClinePass)" },
+        { "spec": "clinepass/cline-pass/minimax-m3", "display_name": "MiniMax M3 (ClinePass)" },
+        { "spec": "clinepass/cline-pass/qwen3.7-max", "display_name": "Qwen3.7 Max (ClinePass)" },
+        { "spec": "clinepass/cline-pass/qwen3.7-plus", "display_name": "Qwen3.7 Plus (ClinePass)" }
+      ]
+    },
+    {
+      "id": "perplexity",
+      "display_name": "Perplexity",
+      "model_prefix": "perplexity",
+      "wire_format": "chat_completions",
+      "inference": {
+        "base_url": "https://api.perplexity.ai",
+        "auth_scheme": "bearer"
+      },
+      "credential_methods": [
+        { "kind": "api_key", "env_var": "PERPLEXITY_API_KEY" }
+      ],
+      "models": [
+        { "spec": "perplexity/sonar", "display_name": "Sonar", "context_window": 128000 },
+        { "spec": "perplexity/sonar-pro", "display_name": "Sonar Pro", "context_window": 200000 },
+        { "spec": "perplexity/sonar-reasoning-pro", "display_name": "Sonar Reasoning Pro", "context_window": 128000 },
+        { "spec": "perplexity/sonar-deep-research", "display_name": "Sonar Deep Research", "context_window": 128000 }
+      ]
+    },
+    {
+      "id": "command-code",
+      "display_name": "Command Code",
+      "model_prefix": "command-code",
+      "wire_format": "chat_completions",
+      "inference": {
+        "base_url": "https://api.commandcode.ai/provider/v1",
+        "auth_scheme": "bearer"
+      },
+      "credential_methods": [
+        { "kind": "api_key", "env_var": "COMMAND_CODE_API_KEY" }
+      ],
+      "models": [
+        { "spec": "command-code/MiniMaxAI/MiniMax-M2.5", "display_name": "MiniMax M2.5" },
+        { "spec": "command-code/MiniMaxAI/MiniMax-M2.7", "display_name": "MiniMax M2.7" },
+        { "spec": "command-code/MiniMaxAI/MiniMax-M3", "display_name": "MiniMax M3" },
+        { "spec": "command-code/Qwen/Qwen3.6-Max-Preview", "display_name": "Qwen3.6 Max Preview" },
+        { "spec": "command-code/Qwen/Qwen3.6-Plus", "display_name": "Qwen3.6 Plus" },
+        { "spec": "command-code/Qwen/Qwen3.7-Max", "display_name": "Qwen3.7 Max" },
+        { "spec": "command-code/Qwen/Qwen3.7-Plus", "display_name": "Qwen3.7 Plus" },
+        { "spec": "command-code/claude-fable-5", "display_name": "Claude Fable 5" },
+        { "spec": "command-code/claude-haiku-4-5-20251001", "display_name": "Claude Haiku 4.5" },
+        { "spec": "command-code/claude-opus-4-7", "display_name": "Claude Opus 4.7" },
+        { "spec": "command-code/claude-opus-4-8", "display_name": "Claude Opus 4.8" },
+        { "spec": "command-code/claude-opus-5", "display_name": "Claude Opus 5" },
+        { "spec": "command-code/claude-sonnet-4-6", "display_name": "Claude Sonnet 4.6" },
+        { "spec": "command-code/claude-sonnet-5", "display_name": "Claude Sonnet 5" },
+        { "spec": "command-code/deepseek/deepseek-v4-flash", "display_name": "DeepSeek V4 Flash", "context_window": 128000 },
+        { "spec": "command-code/deepseek/deepseek-v4-pro", "display_name": "DeepSeek V4 Pro" },
+        { "spec": "command-code/google/gemini-3.1-flash-lite", "display_name": "Gemini 3.1 Flash Lite" },
+        { "spec": "command-code/google/gemini-3.5-flash", "display_name": "Gemini 3.5 Flash" },
+        { "spec": "command-code/google/gemini-3.5-flash-lite", "display_name": "Gemini 3.5 Flash Lite" },
+        { "spec": "command-code/google/gemini-3.6-flash", "display_name": "Gemini 3.6 Flash" },
+        { "spec": "command-code/gpt-5.3-codex", "display_name": "GPT 5.3 Codex" },
+        { "spec": "command-code/gpt-5.4", "display_name": "GPT 5.4" },
+        { "spec": "command-code/gpt-5.4-mini", "display_name": "GPT 5.4 Mini" },
+        { "spec": "command-code/gpt-5.5", "display_name": "GPT 5.5" },
+        { "spec": "command-code/gpt-5.6-luna", "display_name": "GPT 5.6 Luna" },
+        { "spec": "command-code/gpt-5.6-sol", "display_name": "GPT 5.6 Sol" },
+        { "spec": "command-code/gpt-5.6-terra", "display_name": "GPT 5.6 Terra" },
+        { "spec": "command-code/inclusionai/ling-3.0-flash-free", "display_name": "Ling 3.0 Flash Free" },
+        { "spec": "command-code/meta/muse-spark-1.1", "display_name": "Muse Spark 1.1" },
+        { "spec": "command-code/moonshotai/Kimi-K2.5", "display_name": "Kimi K2.5" },
+        { "spec": "command-code/moonshotai/Kimi-K2.6", "display_name": "Kimi K2.6" },
+        { "spec": "command-code/moonshotai/Kimi-K2.7-Code", "display_name": "Kimi K2.7 Code" },
+        { "spec": "command-code/moonshotai/Kimi-K2.7-Code-Highspeed", "display_name": "Kimi K2.7 Code Highspeed" },
+        { "spec": "command-code/moonshotai/Kimi-K3", "display_name": "Kimi K3" },
+        { "spec": "command-code/nvidia/nemotron-3-ultra-550b-a55b", "display_name": "Nemotron 3 Ultra 550B A55B" },
+        { "spec": "command-code/poolside/laguna-s-2.1-free", "display_name": "Laguna S 2.1 Free" },
+        { "spec": "command-code/sakana/fugu-ultra", "display_name": "Fugu Ultra" },
+        { "spec": "command-code/stepfun/Step-3.5-Flash", "display_name": "Step 3.5 Flash" },
+        { "spec": "command-code/stepfun/Step-3.7-Flash", "display_name": "Step 3.7 Flash" },
+        { "spec": "command-code/tencent/hy3-paid", "display_name": "HY 3 Paid" },
+        { "spec": "command-code/thinkingmachines/inkling", "display_name": "Inkling" },
+        { "spec": "command-code/xai/grok-4.5", "display_name": "Grok 4.5" },
+        { "spec": "command-code/xiaomi/mimo-v2.5", "display_name": "MiMo V2.5" },
+        { "spec": "command-code/xiaomi/mimo-v2.5-pro", "display_name": "MiMo V2.5 Pro" },
+        { "spec": "command-code/zai-org/GLM-5", "display_name": "GLM 5" },
+        { "spec": "command-code/zai-org/GLM-5.1", "display_name": "GLM 5.1" },
+        { "spec": "command-code/zai-org/GLM-5.2", "display_name": "GLM 5.2" },
+        { "spec": "command-code/zai-org/GLM-5.2-Fast", "display_name": "GLM 5.2 Fast" }
+      ]
+    },
+    {
+      "id": "opencode-go",
+      "display_name": "OpenCode Go",
+      "model_prefix": "opencode-go",
+      "wire_format": "chat_completions",
+      "inference": {
+        "base_url": "https://opencode.ai/zen/go/v1",
+        "auth_scheme": "bearer"
+      },
+      "credential_methods": [
+        { "kind": "api_key", "env_var": "OPENCODE_GO_API_KEY" }
+      ],
+      "models": [
+        { "spec": "opencode-go/deepseek-v4-flash", "display_name": "DeepSeek V4 Flash", "context_window": 128000 },
+        { "spec": "opencode-go/deepseek-v4-pro", "display_name": "DeepSeek V4 Pro" },
+        { "spec": "opencode-go/glm-5", "display_name": "GLM 5" },
+        { "spec": "opencode-go/glm-5.1", "display_name": "GLM 5.1" },
+        { "spec": "opencode-go/glm-5.2", "display_name": "GLM 5.2" },
+        { "spec": "opencode-go/grok-4.5", "display_name": "Grok 4.5" },
+        { "spec": "opencode-go/hy3", "display_name": "HY 3" },
+        { "spec": "opencode-go/hy3-preview", "display_name": "HY 3 Preview" },
+        { "spec": "opencode-go/kimi-k2.5", "display_name": "Kimi K2.5" },
+        { "spec": "opencode-go/kimi-k2.6", "display_name": "Kimi K2.6" },
+        { "spec": "opencode-go/kimi-k2.7-code", "display_name": "Kimi K2.7 Code" },
+        { "spec": "opencode-go/kimi-k3", "display_name": "Kimi K3" },
+        { "spec": "opencode-go/mimo-v2-omni", "display_name": "MiMo V2 Omni" },
+        { "spec": "opencode-go/mimo-v2-pro", "display_name": "MiMo V2 Pro" },
+        { "spec": "opencode-go/mimo-v2.5", "display_name": "MiMo V2.5" },
+        { "spec": "opencode-go/mimo-v2.5-pro", "display_name": "MiMo V2.5 Pro" },
+        { "spec": "opencode-go/minimax-m2.5", "display_name": "MiniMax M2.5" },
+        { "spec": "opencode-go/minimax-m2.7", "display_name": "MiniMax M2.7" },
+        { "spec": "opencode-go/minimax-m3", "display_name": "MiniMax M3" },
+        { "spec": "opencode-go/qwen3.5-plus", "display_name": "Qwen3.5 Plus" },
+        { "spec": "opencode-go/qwen3.6-plus", "display_name": "Qwen3.6 Plus" },
+        { "spec": "opencode-go/qwen3.7-max", "display_name": "Qwen3.7 Max" },
+        { "spec": "opencode-go/qwen3.7-plus", "display_name": "Qwen3.7 Plus" }
+      ]
+    }
+  ],
+  "auth_logins": []
+}
