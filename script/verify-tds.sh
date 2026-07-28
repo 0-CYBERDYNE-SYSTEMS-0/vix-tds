@@ -59,9 +59,23 @@ fi
 cmp -s "$CONFIG_SOURCE/providers.json" "$CONFIG_DIR/providers.json"
 cmp -s "$CONFIG_SOURCE/settings.json" "$CONFIG_DIR/settings.json"
 
+DAEMON_COMMAND=("$BIN_DIR/vixd")
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  if [[ ! -x /usr/bin/sandbox-exec ]]; then
+    echo "Error: macOS verification requires /usr/bin/sandbox-exec" >&2
+    exit 1
+  fi
+  DAEMON_COMMAND=(
+    /usr/bin/sandbox-exec
+    -p
+    '(version 1)(allow default)(deny process-exec (literal "/usr/bin/security"))'
+    "$BIN_DIR/vixd"
+  )
+fi
+
 env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" \
   ANTHROPIC_API_KEY="vix-tds-verification-placeholder" VIX_TELEMETRY="off" \
-  "$BIN_DIR/vixd" \
+  "${DAEMON_COMMAND[@]}" \
     --socket-path "$SOCKET_PATH" \
     --log-dir "$RUNTIME_DIR/logs" \
     --no-mission-control \
