@@ -60,19 +60,19 @@ mkdir -p "$OUT_DIR"
 
 GOOS="$(go env GOOS)"
 GOARCH="$(go env GOARCH)"
-BUILD_TAGS=()
+BUILD_ARGS=(-trimpath)
 LDFLAGS="-s -w -X main.Version=$VERSION"
 
 if [[ "$GOOS" = "linux" ]]; then
-  BUILD_TAGS=(-tags "netgo osusergo")
+  BUILD_ARGS+=(-tags "netgo osusergo")
   LDFLAGS="-s -w -linkmode external -extldflags '-static' -X main.Version=$VERSION"
 fi
 
 echo "Building VIX $VERSION for $GOOS/$GOARCH"
-CGO_ENABLED=1 go build -C "$ROOT_DIR" -trimpath "${BUILD_TAGS[@]}" \
+CGO_ENABLED=1 go build -C "$ROOT_DIR" "${BUILD_ARGS[@]}" \
   -ldflags="$LDFLAGS" \
   -o "$OUT_DIR/vix" ./cmd/vix
-CGO_ENABLED=1 go build -C "$ROOT_DIR" -trimpath "${BUILD_TAGS[@]}" \
+CGO_ENABLED=1 go build -C "$ROOT_DIR" "${BUILD_ARGS[@]}" \
   -ldflags="$LDFLAGS" \
   -o "$OUT_DIR/vixd" ./cmd/vixd
 
