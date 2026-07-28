@@ -17,6 +17,24 @@ internal/daemon/web/node_modules/
 .php-cs-fixer.cache
 changelog.txt
 
+# VIX distribution safety: these files may exist beside a portable TDS bundle
+# on a development or installed machine, but must never be committed.
+/tds-config/auth.json
+/tds-config/.env
+/tds-config/.env.*
+/tds-config/credentials.env
+/tds-config/**/*.pem
+/tds-config/**/*.key
+/tds-config/**/*.p12
+/tds-config/**/sessions/
+/tds-config/**/logs/
+/tds-config/**/backups/
+/tds-config/**/hooks/
+/tds-config/**/jobs/
+/tds-config/**/*.db
+/tds-config/**/*.sqlite
+/tds-config/**/*.sqlite3
+
 ### Git ###
 *.orig
 *.BACKUP.*

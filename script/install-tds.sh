@@ -61,6 +61,7 @@ install -m 0755 "$BINARY_SOURCE/vixd" "$BIN_DIR/vixd"
 install -m 0600 "$CONFIG_SOURCE/providers.json" "$CONFIG_DIR/providers.json"
 install -m 0600 "$CONFIG_SOURCE/settings.json" "$CONFIG_DIR/settings.json"
 install -m 0600 "$CONFIG_SOURCE/state.json" "$CONFIG_DIR/state.json"
+install -m 0600 "$CONFIG_SOURCE/credentials.env.example" "$CONFIG_DIR/credentials.env.example"
 
 VIX_TDS_BIN_DIR="$BIN_DIR" VIX_TDS_EXPECTED_BINARY_DIR="$BINARY_SOURCE" \
   "$VERIFY_SCRIPT"

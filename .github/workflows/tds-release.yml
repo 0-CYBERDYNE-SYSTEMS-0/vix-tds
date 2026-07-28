@@ -38,6 +38,7 @@ jobs:
           test "$GITHUB_REF_NAME" = "$version"
           test "$(go env GOOS)" = "${{ matrix.goos }}"
           test "$(go env GOARCH)" = "${{ matrix.goarch }}"
+          ./script/check-tds-secret-boundary.sh
       - name: Install static Linux toolchain
         if: matrix.goos == 'linux'
         run: |

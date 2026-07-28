@@ -58,6 +58,7 @@ if [[ -n "$EXPECTED_BINARY_DIR" ]]; then
 fi
 cmp -s "$CONFIG_SOURCE/providers.json" "$CONFIG_DIR/providers.json"
 cmp -s "$CONFIG_SOURCE/settings.json" "$CONFIG_DIR/settings.json"
+test -f "$CONFIG_DIR/credentials.env.example"
 
 DAEMON_COMMAND=("$BIN_DIR/vixd")
 if [[ "$(uname -s)" == "Darwin" ]]; then
