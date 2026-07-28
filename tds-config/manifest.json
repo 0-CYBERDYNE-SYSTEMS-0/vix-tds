@@ -1,5 +1,5 @@
 {
-  "distribution_version": "v0.5.6-tds.2",
+  "distribution_version": "v0.5.6-tds.3",
   "upstream_version": "v0.5.6",
   "upstream_commit": "59f1a3dc2021af8bced5dcd4d874e54b9b50afee",
   "default_model": "kimi-coding/k3",
