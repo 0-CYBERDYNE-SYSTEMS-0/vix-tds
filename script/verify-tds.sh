@@ -11,20 +11,57 @@ fi
 
 CONFIG_SOURCE="$ROOT_DIR/tds-config"
 BIN_DIR="${VIX_TDS_BIN_DIR:-$HOME/.local/bin}"
-CONFIG_DIR="${VIX_TDS_CONFIG_DIR:-$HOME/.vix}"
+CONFIG_DIR="$HOME/.vix"
+EXPECTED_BINARY_DIR="${VIX_TDS_EXPECTED_BINARY_DIR:-}"
 VERSION="$(sed -n 's/.*"distribution_version": "\([^"]*\)".*/\1/p' "$CONFIG_SOURCE/manifest.json")"
 DEFAULT_MODEL="$(sed -n 's/.*"default_model": "\([^"]*\)".*/\1/p' "$CONFIG_SOURCE/manifest.json")"
+RUNTIME_DIR="$(mktemp -d "${TMPDIR:-/tmp}/vix-tds-verify.XXXXXX")"
+SOCKET_PATH="$RUNTIME_DIR/vixd.sock"
+DAEMON_STARTED=0
+
+cleanup() {
+  if [[ "$DAEMON_STARTED" -eq 1 ]]; then
+    env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" \
+      VIX_SOCKET_PATH="$SOCKET_PATH" \
+      "$BIN_DIR/vix" daemon stop --socket-path "$SOCKET_PATH" >/dev/null 2>&1 || true
+  fi
+  rm -rf "$RUNTIME_DIR"
+}
+trap cleanup EXIT
 
 test -x "$BIN_DIR/vix"
 test -x "$BIN_DIR/vixd"
 test "$("$BIN_DIR/vix" --version)" = "vix $VERSION"
+if [[ -n "$EXPECTED_BINARY_DIR" ]]; then
+  cmp -s "$EXPECTED_BINARY_DIR/vix" "$BIN_DIR/vix"
+  cmp -s "$EXPECTED_BINARY_DIR/vixd" "$BIN_DIR/vixd"
+fi
 cmp -s "$CONFIG_SOURCE/providers.json" "$CONFIG_DIR/providers.json"
 cmp -s "$CONFIG_SOURCE/settings.json" "$CONFIG_DIR/settings.json"
+
+DAEMON_STARTED=1
+env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" \
+  VIX_SOCKET_PATH="$SOCKET_PATH" \
+  "$BIN_DIR/vix" daemon start \
+    --socket-path "$SOCKET_PATH" \
+    --log-dir "$RUNTIME_DIR/logs"
+
+STATUS_OUTPUT="$(
+  env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" \
+    VIX_SOCKET_PATH="$SOCKET_PATH" \
+    "$BIN_DIR/vix" daemon status --socket-path "$SOCKET_PATH"
+)"
+echo "$STATUS_OUTPUT"
+grep -Fq "vixd is running (version $VERSION) on $SOCKET_PATH" <<<"$STATUS_OUTPUT"
+if grep -Fq "WARNING:" <<<"$STATUS_OUTPUT"; then
+  echo "Error: client and daemon versions do not match" >&2
+  exit 1
+fi
+
 grep -Eq '"model"[[:space:]]*:[[:space:]]*"'"$DEFAULT_MODEL"'"' "$CONFIG_DIR/state.json"
 grep -Eq '"defaults_version"[[:space:]]*:[[:space:]]*"'"$VERSION"'"' "$CONFIG_DIR/state.json"
-
-if [[ "${VIX_TDS_VERIFY_DAEMON:-0}" = "1" ]]; then
-  "$BIN_DIR/vix" daemon status
-fi
+test -f "$CONFIG_DIR/agents/general.md"
+test -f "$CONFIG_DIR/skills/vix-help/SKILL.md"
+test -f "$CONFIG_DIR/config/workflow.json"
 
 echo "Verified VIX $VERSION, portable configuration, and default model $DEFAULT_MODEL"

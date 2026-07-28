@@ -5,14 +5,16 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 if [[ -d "$SCRIPT_DIR/tds-config" ]]; then
   ROOT_DIR="$SCRIPT_DIR"
+  PACKAGE_LAYOUT=1
 else
   ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+  PACKAGE_LAYOUT=0
 fi
 
 CONFIG_SOURCE="$ROOT_DIR/tds-config"
 BIN_DIR="${VIX_TDS_BIN_DIR:-$HOME/.local/bin}"
-CONFIG_DIR="${VIX_TDS_CONFIG_DIR:-$HOME/.vix}"
-BINARY_SOURCE="${VIX_TDS_BINARY_DIR:-$ROOT_DIR/bin}"
+CONFIG_DIR="$HOME/.vix"
+BINARY_SOURCE="${VIX_TDS_BINARY_DIR:-}"
 TEMP_BUILD_DIR=""
 VERIFY_SCRIPT="$ROOT_DIR/script/verify-tds.sh"
 
@@ -27,7 +29,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-if [[ ! -x "$BINARY_SOURCE/vix" || ! -x "$BINARY_SOURCE/vixd" ]]; then
+if [[ -z "$BINARY_SOURCE" && "$PACKAGE_LAYOUT" -eq 1 ]]; then
+  BINARY_SOURCE="$ROOT_DIR/bin"
+fi
+
+if [[ -z "$BINARY_SOURCE" || ! -x "$BINARY_SOURCE/vix" || ! -x "$BINARY_SOURCE/vixd" ]]; then
   if [[ ! -x "$ROOT_DIR/script/build-tds.sh" ]]; then
     echo "Error: this package does not contain vix and vixd binaries" >&2
     exit 1
@@ -56,17 +62,15 @@ install -m 0600 "$CONFIG_SOURCE/providers.json" "$CONFIG_DIR/providers.json"
 install -m 0600 "$CONFIG_SOURCE/settings.json" "$CONFIG_DIR/settings.json"
 install -m 0600 "$CONFIG_SOURCE/state.json" "$CONFIG_DIR/state.json"
 
-VIX_TDS_BIN_DIR="$BIN_DIR" VIX_TDS_CONFIG_DIR="$CONFIG_DIR" \
+VIX_TDS_BIN_DIR="$BIN_DIR" VIX_TDS_EXPECTED_BINARY_DIR="$BINARY_SOURCE" \
   "$VERIFY_SCRIPT"
 
 if [[ -n "$BACKUP_DIR" ]]; then
   echo "Previous portable configuration backed up to $BACKUP_DIR"
 fi
 echo "Installed VIX TDS in $BIN_DIR with configuration in $CONFIG_DIR"
-if "$BIN_DIR/vix" daemon status >/dev/null 2>&1; then
-  echo "A VIX daemon is running. Restart it to ensure it uses this exact version:"
-  echo "  $BIN_DIR/vix daemon stop && $BIN_DIR/vix daemon start"
-fi
+echo "If another VIX daemon was already running, restart it before use:"
+echo "  $BIN_DIR/vix daemon stop && $BIN_DIR/vix daemon start"
 if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
   echo "Add $BIN_DIR to PATH before running vix."
 fi

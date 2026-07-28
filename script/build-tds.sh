@@ -33,6 +33,12 @@ if [[ -z "$VERSION" || -z "$UPSTREAM_COMMIT" ]]; then
 fi
 
 if git -C "$ROOT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+  if [[ -n "$(git -C "$ROOT_DIR" status --porcelain --untracked-files=all)" ]]; then
+    echo "Error: refusing to build from a dirty worktree" >&2
+    git -C "$ROOT_DIR" status --short >&2
+    exit 1
+  fi
+
   if ! git -C "$ROOT_DIR" cat-file -e "${UPSTREAM_COMMIT}^{commit}" 2>/dev/null; then
     echo "Error: upstream commit $UPSTREAM_COMMIT is missing" >&2
     exit 1
@@ -52,12 +58,22 @@ fi
 
 mkdir -p "$OUT_DIR"
 
-echo "Building VIX $VERSION for $(go env GOOS)/$(go env GOARCH)"
-CGO_ENABLED=1 go build -C "$ROOT_DIR" -trimpath \
-  -ldflags="-s -w -X main.Version=$VERSION" \
+GOOS="$(go env GOOS)"
+GOARCH="$(go env GOARCH)"
+BUILD_TAGS=()
+LDFLAGS="-s -w -X main.Version=$VERSION"
+
+if [[ "$GOOS" = "linux" ]]; then
+  BUILD_TAGS=(-tags "netgo osusergo")
+  LDFLAGS="-s -w -linkmode external -extldflags '-static' -X main.Version=$VERSION"
+fi
+
+echo "Building VIX $VERSION for $GOOS/$GOARCH"
+CGO_ENABLED=1 go build -C "$ROOT_DIR" -trimpath "${BUILD_TAGS[@]}" \
+  -ldflags="$LDFLAGS" \
   -o "$OUT_DIR/vix" ./cmd/vix
-CGO_ENABLED=1 go build -C "$ROOT_DIR" -trimpath \
-  -ldflags="-s -w -X main.Version=$VERSION" \
+CGO_ENABLED=1 go build -C "$ROOT_DIR" -trimpath "${BUILD_TAGS[@]}" \
+  -ldflags="$LDFLAGS" \
   -o "$OUT_DIR/vixd" ./cmd/vixd
 
 test "$("$OUT_DIR/vix" --version)" = "vix $VERSION"

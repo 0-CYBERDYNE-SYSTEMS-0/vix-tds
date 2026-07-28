@@ -6,26 +6,10 @@ on:
       - "v*-tds.*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  prepare:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - name: Verify release tag
-        run: |
-          version="$(sed -n 's/.*"distribution_version": "\([^"]*\)".*/\1/p' tds-config/manifest.json)"
-          test "$GITHUB_REF_NAME" = "$version"
-      - name: Create GitHub release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes --title "VIX TDS $GITHUB_REF_NAME"
-
   build:
-    needs: prepare
     strategy:
       fail-fast: false
       matrix:
@@ -41,19 +25,29 @@ jobs:
             goarch: arm64
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
           cache: true
-      - name: Verify native runner
+      - name: Verify release source and runner
         run: |
+          version="$(sed -n 's/.*"distribution_version": "\([^"]*\)".*/\1/p' tds-config/manifest.json)"
+          test "$GITHUB_REF_NAME" = "$version"
           test "$(go env GOOS)" = "${{ matrix.goos }}"
           test "$(go env GOARCH)" = "${{ matrix.goarch }}"
+      - name: Install static Linux toolchain
+        if: matrix.goos == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes musl-tools
       - name: Build and package
         run: |
+          if [[ "${{ matrix.goos }}" = "linux" ]]; then
+            export CC=musl-gcc
+          fi
           version="$GITHUB_REF_NAME"
           package="vix-tds-${version}-${{ matrix.goos }}-${{ matrix.goarch }}"
           mkdir -p "release/$package/bin"
@@ -68,11 +62,54 @@ jobs:
           else
             (cd release && shasum -a 256 "$package.tar.gz" > "$package.tar.gz.sha256")
           fi
-      - name: Upload release assets
+      - name: Verify static Linux binaries
+        if: matrix.goos == 'linux'
+        run: |
+          file release/*/bin/vix | grep -F "statically linked"
+          file release/*/bin/vixd | grep -F "statically linked"
+      - name: Smoke-test packaged installer
+        run: |
+          package="$(find release -mindepth 1 -maxdepth 1 -type d -name 'vix-tds-*' -print -quit)"
+          test_home="$(mktemp -d)"
+          HOME="$test_home" VIX_TDS_BIN_DIR="$test_home/bin" "$package/install.sh"
+          test -f "$test_home/.vix/agents/general.md"
+          test -f "$test_home/.vix/skills/vix-help/SKILL.md"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: vix-tds-${{ github.ref_name }}-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: |
+            release/*.tar.gz
+            release/*.sha256
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: vix-tds-${{ github.ref_name }}-*
+          path: release
+          merge-multiple: true
+      - name: Verify checksums
+        run: |
+          cd release
+          for checksum in *.sha256; do
+            sha256sum --check "$checksum"
+          done
+      - uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v4.1.1
+        with:
+          subject-path: release/*.tar.gz
+      - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" \
             release/*.tar.gz \
             release/*.sha256 \
-            --clobber
+            --generate-notes \
+            --title "VIX TDS $GITHUB_REF_NAME"

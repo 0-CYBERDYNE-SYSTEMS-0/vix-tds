@@ -12,11 +12,18 @@ match between client and daemon.
 
 Download the archive for the machine from the
 [v0.5.6-tds.1 release](https://github.com/0-CYBERDYNE-SYSTEMS-0/vix-tds/releases/tag/v0.5.6-tds.1),
-extract it, and run:
+then verify the downloaded archive before extracting it:
 
 ```bash
+shasum -a 256 -c vix-tds-*.tar.gz.sha256
+gh attestation verify vix-tds-*.tar.gz \
+  --repo 0-CYBERDYNE-SYSTEMS-0/vix-tds
+tar -xzf vix-tds-*.tar.gz
+cd vix-tds-v0.5.6-tds.1-*
 ./install.sh
 ```
+
+On Linux, use `sha256sum -c` instead of `shasum -a 256 -c`.
 
 The installer:
 
@@ -48,9 +55,11 @@ git checkout v0.5.6-tds.1
 ## Provision credentials
 
 Credentials are intentionally not in GitHub. On each machine, open `vix`, go
-to the Models tab, and configure the login or API key for the provider you use.
-The custom providers can also read the environment variables listed in
-[`tds-config/README.md`](tds-config/README.md).
+to the Models tab, and store the login or API key for the provider you use in
+the OS keychain. The custom providers can also read the environment variables
+listed in [`tds-config/README.md`](tds-config/README.md), but environment
+credentials are inherited by subprocesses and are not the recommended
+interactive-machine setup.
 
 Do not copy `auth.json` or commit API keys. If a provider uses the OS keychain,
 authenticate separately on each machine.
@@ -79,15 +88,16 @@ vix daemon install
 VIX prints the service definition and asks for confirmation before installing
 it.
 
-## Custom install locations
+## Custom binary location
 
-The installer and verifier support isolated or non-default paths:
+The binary directory can be changed:
 
 ```bash
-VIX_TDS_BIN_DIR=/opt/vix/bin \
-VIX_TDS_CONFIG_DIR=/opt/vix/config \
-./script/install-tds.sh
+VIX_TDS_BIN_DIR="$HOME/tools/vix" ./script/install-tds.sh
 ```
+
+The portable configuration always installs into `~/.vix`, which is the
+directory used by `vixd`.
 
 The installed configuration contains no credentials. See
 [`tds-config/README.md`](tds-config/README.md) for the complete exclusion list.

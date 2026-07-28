@@ -31,7 +31,7 @@
         }
       },
       "credential_methods": [
-        { "kind": "api_key", "env_var": "KIMI_API_KEY", "base_url": "https://api.kimi.com/coding" }
+        { "kind": "api_key", "env_var": "KIMI_API_KEY", "keyring": "kimi-coding-api-key", "base_url": "https://api.kimi.com/coding" }
       ],
       "models": [
         { "spec": "kimi-coding/k3", "display_name": "Kimi K3" },
@@ -50,7 +50,7 @@
         "auth_scheme": "bearer"
       },
       "credential_methods": [
-        { "kind": "api_key", "env_var": "STEPFUN_API_KEY" }
+        { "kind": "api_key", "env_var": "STEPFUN_API_KEY", "keyring": "stepfun-api-key" }
       ],
       "models": [
         { "spec": "stepfun/step-3.5-flash", "display_name": "Step 3.5 Flash", "context_window": 128000 },
@@ -89,7 +89,7 @@
         "auth_scheme": "bearer"
       },
       "credential_methods": [
-        { "kind": "api_key", "env_var": "CLINE_PASS_API_KEY" }
+        { "kind": "api_key", "env_var": "CLINE_PASS_API_KEY", "keyring": "clinepass-api-key" }
       ],
       "models": [
         { "spec": "clinepass/cline-pass/glm-5.2", "display_name": "GLM 5.2 (ClinePass)" },
@@ -115,7 +115,7 @@
         "auth_scheme": "bearer"
       },
       "credential_methods": [
-        { "kind": "api_key", "env_var": "PERPLEXITY_API_KEY" }
+        { "kind": "api_key", "env_var": "PERPLEXITY_API_KEY", "keyring": "perplexity-api-key" }
       ],
       "models": [
         { "spec": "perplexity/sonar", "display_name": "Sonar", "context_window": 128000 },
@@ -134,7 +134,7 @@
         "auth_scheme": "bearer"
       },
       "credential_methods": [
-        { "kind": "api_key", "env_var": "COMMAND_CODE_API_KEY" }
+        { "kind": "api_key", "env_var": "COMMAND_CODE_API_KEY", "keyring": "command-code-api-key" }
       ],
       "models": [
         { "spec": "command-code/MiniMaxAI/MiniMax-M2.5", "display_name": "MiniMax M2.5" },
@@ -197,7 +197,7 @@
         "auth_scheme": "bearer"
       },
       "credential_methods": [
-        { "kind": "api_key", "env_var": "OPENCODE_GO_API_KEY" }
+        { "kind": "api_key", "env_var": "OPENCODE_GO_API_KEY", "keyring": "opencode-go-api-key" }
       ],
       "models": [
         { "spec": "opencode-go/deepseek-v4-flash", "display_name": "DeepSeek V4 Flash", "context_window": 128000 },
