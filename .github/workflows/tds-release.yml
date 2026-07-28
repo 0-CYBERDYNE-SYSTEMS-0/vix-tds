@@ -112,5 +112,6 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             release/*.tar.gz \
             release/*.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
             --generate-notes \
             --title "VIX TDS $GITHUB_REF_NAME"
