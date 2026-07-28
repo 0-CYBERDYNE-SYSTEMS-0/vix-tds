@@ -11,6 +11,12 @@ The bundle deliberately excludes:
 - sessions, logs, caches, databases, and update state
 - hooks and jobs containing paths specific to one machine
 
+`credentials.env.example` is a blank template only. The installer places it
+at `~/.vix/credentials.env.example`; copy it to `~/.vix/credentials.env`, fill
+only the providers used on that machine, set mode `0600`, then source it before
+starting VIX. The real credentials file is ignored by Git and is never copied
+into a release archive.
+
 Provision credentials separately on every machine. Open VIX, go to the Models
 tab, and store each API key in the OS keychain. On a machine without a usable
 keychain, VIX warns before using its mode-`0600` `auth.json` fallback.

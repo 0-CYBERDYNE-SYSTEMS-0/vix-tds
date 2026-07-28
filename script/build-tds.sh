@@ -46,7 +46,7 @@ if git -C "$ROOT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
 
   while IFS= read -r changed_path; do
     case "$changed_path" in
-      .github/workflows/tds-release.yml|TDS.md|script/build-tds.sh|script/install-tds.sh|script/verify-tds.sh|tds-config/*)
+      .github/workflows/tds-release.yml|.gitignore|TDS.md|script/build-tds.sh|script/check-tds-secret-boundary.sh|script/install-tds.sh|script/verify-tds.sh|tds-config/*)
         ;;
       *)
         echo "Error: program source differs from pinned upstream commit: $changed_path" >&2
@@ -55,6 +55,8 @@ if git -C "$ROOT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
     esac
   done < <(git -C "$ROOT_DIR" diff --name-only "$UPSTREAM_COMMIT" --)
 fi
+
+"$ROOT_DIR/script/check-tds-secret-boundary.sh"
 
 mkdir -p "$OUT_DIR"
 
