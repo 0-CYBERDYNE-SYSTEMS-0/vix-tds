@@ -67,7 +67,18 @@ jobs:
         run: |
           file release/*/bin/vix | grep -F "statically linked"
           file release/*/bin/vixd | grep -F "statically linked"
+      - name: Prepare ephemeral macOS keychain
+        if: matrix.goos == 'darwin'
+        run: |
+          keychain="$RUNNER_TEMP/vix-tds.keychain-db"
+          password="$(uuidgen)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 300 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security list-keychains -d user -s "$keychain"
+          security default-keychain -d user -s "$keychain"
       - name: Smoke-test packaged installer
+        timeout-minutes: 5
         run: |
           package="$(find release -mindepth 1 -maxdepth 1 -type d -name 'vix-tds-*' -print -quit)"
           test_home="$(mktemp -d)"

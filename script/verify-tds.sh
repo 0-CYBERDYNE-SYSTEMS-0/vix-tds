@@ -18,12 +18,32 @@ DEFAULT_MODEL="$(sed -n 's/.*"default_model": "\([^"]*\)".*/\1/p' "$CONFIG_SOURC
 RUNTIME_DIR="$(mktemp -d "${TMPDIR:-/tmp}/vix-tds-verify.XXXXXX")"
 SOCKET_PATH="$RUNTIME_DIR/vixd.sock"
 DAEMON_STARTED=0
+DAEMON_PID=""
 
 cleanup() {
   if [[ "$DAEMON_STARTED" -eq 1 ]]; then
     env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" \
       VIX_SOCKET_PATH="$SOCKET_PATH" \
       "$BIN_DIR/vix" daemon stop --socket-path "$SOCKET_PATH" >/dev/null 2>&1 || true
+    for _ in {1..50}; do
+      if ! kill -0 "$DAEMON_PID" >/dev/null 2>&1; then
+        break
+      fi
+      sleep 0.1
+    done
+    if kill -0 "$DAEMON_PID" >/dev/null 2>&1; then
+      kill "$DAEMON_PID" >/dev/null 2>&1 || true
+    fi
+    for _ in {1..50}; do
+      if ! kill -0 "$DAEMON_PID" >/dev/null 2>&1; then
+        break
+      fi
+      sleep 0.1
+    done
+    if kill -0 "$DAEMON_PID" >/dev/null 2>&1; then
+      kill -KILL "$DAEMON_PID" >/dev/null 2>&1 || true
+    fi
+    wait "$DAEMON_PID" >/dev/null 2>&1 || true
   fi
   rm -rf "$RUNTIME_DIR"
 }
@@ -39,18 +59,27 @@ fi
 cmp -s "$CONFIG_SOURCE/providers.json" "$CONFIG_DIR/providers.json"
 cmp -s "$CONFIG_SOURCE/settings.json" "$CONFIG_DIR/settings.json"
 
-DAEMON_STARTED=1
 env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" \
-  VIX_SOCKET_PATH="$SOCKET_PATH" \
-  "$BIN_DIR/vix" daemon start \
+  ANTHROPIC_API_KEY="vix-tds-verification-placeholder" VIX_TELEMETRY="off" \
+  "$BIN_DIR/vixd" \
     --socket-path "$SOCKET_PATH" \
-    --log-dir "$RUNTIME_DIR/logs"
+    --log-dir "$RUNTIME_DIR/logs" \
+    --no-mission-control \
+    >"$RUNTIME_DIR/vixd.stdout.log" 2>&1 &
+DAEMON_PID=$!
+DAEMON_STARTED=1
 
-STATUS_OUTPUT="$(
-  env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" \
-    VIX_SOCKET_PATH="$SOCKET_PATH" \
-    "$BIN_DIR/vix" daemon status --socket-path "$SOCKET_PATH"
-)"
+STATUS_OUTPUT=""
+for _ in {1..50}; do
+  if STATUS_OUTPUT="$(
+    env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" \
+      VIX_SOCKET_PATH="$SOCKET_PATH" \
+      "$BIN_DIR/vix" daemon status --socket-path "$SOCKET_PATH"
+  )"; then
+    break
+  fi
+  sleep 0.1
+done
 echo "$STATUS_OUTPUT"
 grep -Fq "vixd is running (version $VERSION) on $SOCKET_PATH" <<<"$STATUS_OUTPUT"
 if grep -Fq "WARNING:" <<<"$STATUS_OUTPUT"; then
