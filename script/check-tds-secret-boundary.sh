@@ -24,7 +24,7 @@ sha256_file() {
 expected_sha256() {
   case "$1" in
     README.md)
-      printf '%s%s\n' '74371ec5c71e447fd355bec7d92565ab' 'd03fe3f69e4bafedc4f3bb7c52e4164e'
+      printf '%s%s\n' '4740b189a00e571a1a90c65f90d64bfd' '20bef301462322fc36a5e47a871a713f'
       ;;
     credentials.env.example)
       printf '%s%s\n' '4861fca5234f690a318db498a87a7d63' '737add3f5f5b74edeffd44b9cc342cce'
@@ -82,11 +82,11 @@ jq -e '
     "upstream_commit",
     "upstream_version"
   ]) and
-  .distribution_version == "v0.5.6-tds.5" and
-  .upstream_version == "v0.5.6" and
-  .upstream_commit == "59f1a3dc2021af8bced5dcd4d874e54b9b50afee" and
-  .live_runtime_version == "v0.5.6" and
-  .live_runtime_revision == "59f1a3dc2021af8bced5dcd4d874e54b9b50afee" and
+  .distribution_version == "v0.5.7-tds.1" and
+  .upstream_version == "v0.5.7" and
+  .upstream_commit == "7290c61af700b3db983c166168c3873511425e70" and
+  .live_runtime_version == "v0.5.7" and
+  .live_runtime_revision == "7290c61af700b3db983c166168c3873511425e70" and
   .default_model == "kimi-coding/k3" and
   .provider_count == 8 and
   .overlay_model_count == 110

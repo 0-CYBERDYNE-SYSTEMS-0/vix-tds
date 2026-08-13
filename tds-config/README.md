@@ -8,7 +8,7 @@ The bundle deliberately excludes:
 
 - `auth.json`, API keys, OAuth tokens, and keyring entries
 - `.env` files
-- sessions, logs, caches, databases, and update state
+- sessions, threads, logs, caches, databases, and update state
 - hooks and jobs containing paths specific to one machine
 
 `credentials.env.example` is a blank template only. The installer places it

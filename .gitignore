@@ -27,6 +27,7 @@ changelog.txt
 /tds-config/**/*.key
 /tds-config/**/*.p12
 /tds-config/**/sessions/
+/tds-config/**/threads/
 /tds-config/**/logs/
 /tds-config/**/backups/
 /tds-config/**/hooks/

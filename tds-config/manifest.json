@@ -1,9 +1,9 @@
 {
-  "distribution_version": "v0.5.6-tds.5",
-  "upstream_version": "v0.5.6",
-  "upstream_commit": "59f1a3dc2021af8bced5dcd4d874e54b9b50afee",
-  "live_runtime_version": "v0.5.6",
-  "live_runtime_revision": "59f1a3dc2021af8bced5dcd4d874e54b9b50afee",
+  "distribution_version": "v0.5.7-tds.1",
+  "upstream_version": "v0.5.7",
+  "upstream_commit": "7290c61af700b3db983c166168c3873511425e70",
+  "live_runtime_version": "v0.5.7",
+  "live_runtime_revision": "7290c61af700b3db983c166168c3873511425e70",
   "default_model": "kimi-coding/k3",
   "provider_count": 8,
   "overlay_model_count": 110

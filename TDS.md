@@ -1,21 +1,21 @@
 # VIX TDS distribution
 
-This repository pins the VIX program to upstream v0.5.6 commit
-`59f1a3dc2021af8bced5dcd4d874e54b9b50afee` and adds a secret-free copy of the
+This repository pins the VIX program to upstream v0.5.7 commit
+`7290c61af700b3db983c166168c3873511425e70` and adds a secret-free copy of the
 TDS portable configuration.
 
-The distribution version is `v0.5.6-tds.5`. The `vix` and `vixd` binaries must
+The distribution version is `v0.5.7-tds.1`. The `vix` and `vixd` binaries must
 always come from the same distribution because VIX enforces an exact version
 match between client and daemon.
 
-This snapshot uses the same VIX source revision as the working local
-`v0.5.6` installation: `59f1a3dc2021af8bced5dcd4d874e54b9b50afee`. The
-`-tds.5` suffix identifies the reproducible, secret-free distribution package.
+This snapshot uses the same VIX source revision as official
+`v0.5.7`: `7290c61af700b3db983c166168c3873511425e70`. The
+`-tds.1` suffix identifies the reproducible, secret-free distribution package.
 
 ## Install a published binary
 
 Download the archive for the machine from the
-[v0.5.6-tds.5 release](https://github.com/0-CYBERDYNE-SYSTEMS-0/vix-tds/releases/tag/v0.5.6-tds.5),
+[v0.5.7-tds.1 release](https://github.com/0-CYBERDYNE-SYSTEMS-0/vix-tds/releases/tag/v0.5.7-tds.1),
 then verify the downloaded archive before extracting it:
 
 ```bash
@@ -23,7 +23,7 @@ shasum -a 256 -c vix-tds-*.tar.gz.sha256
 gh attestation verify vix-tds-*.tar.gz \
   --repo 0-CYBERDYNE-SYSTEMS-0/vix-tds
 tar -xzf vix-tds-*.tar.gz
-cd vix-tds-v0.5.6-tds.5-*
+cd vix-tds-v0.5.7-tds.1-*
 ./install.sh
 ```
 
@@ -52,7 +52,7 @@ This path requires Go 1.26 and a C compiler:
 ```bash
 git clone https://github.com/0-CYBERDYNE-SYSTEMS-0/vix-tds.git
 cd vix-tds
-git checkout v0.5.6-tds.5
+git checkout v0.5.7-tds.1
 ./script/install-tds.sh
 ```
 
@@ -92,7 +92,7 @@ vix --version
 Expected version:
 
 ```text
-vix v0.5.6-tds.5
+vix v0.5.7-tds.1
 ```
 
 To start the daemon automatically when that machine logs in:
