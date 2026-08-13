@@ -69,7 +69,7 @@ func (keyringStore) Backend() string { return BackendKeyring }
 // fileStore is the plaintext auth.json fallback used when no OS keyring is
 // available. The file is a flat {user: secret} JSON map, written 0600 via a
 // temp+rename so a crash can't leave a half-written file. Credentials are
-// user-global, so the file lives next to sessions (home/auth.json), never in a
+// user-global, so the file lives next to threads (home/auth.json), never in a
 // project's ./.vix.
 //
 // SECURITY: secrets are stored in cleartext. This backend exists only as a
@@ -180,6 +180,11 @@ func defaultStore() CredentialStore {
 // BackendFile) so callers (the UI) can warn when secrets are kept in cleartext.
 func CredentialBackend() string { return defaultStore().Backend() }
 
+// DefaultCredentialStore returns the process-wide credential store (OS keyring,
+// or the auth.json fallback). Exposed so other subsystems (e.g. MCP OAuth token
+// storage) persist secrets through the same backend as provider credentials.
+func DefaultCredentialStore() CredentialStore { return defaultStore() }
+
 // selectStore picks the backend: the keyring when usable, otherwise a plaintext
 // auth.json fallback at authFile (or a system-temp path when authFile is empty,
 // e.g. when the home dir is unavailable). Pure so it can be unit-tested without
@@ -198,7 +203,7 @@ func selectStore(keyringOK bool, authFile string) CredentialStore {
 
 // keyringUsable reports whether the OS keyring can actually store and retrieve a
 // secret, via a sentinel round-trip. This is more reliable than probing for a
-// D-Bus session bus: the failure observed on keyring-less Linux containers is
+// D-Bus thread bus: the failure observed on keyring-less Linux containers is
 // keyring.Set returning `exec: "dbus-launch": executable file not found`, which
 // only a real Set surfaces.
 func keyringUsable() bool {

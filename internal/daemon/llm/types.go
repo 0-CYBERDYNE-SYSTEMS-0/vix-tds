@@ -92,7 +92,7 @@ type MessageParam struct {
 	Role    Role           `json:"role"`
 	Content []ContentBlock `json:"content"`
 	// Timestamp is when this turn was created. It is persisted with the
-	// session and projected into replay so a restored conversation shows
+	// thread and projected into replay so a restored conversation shows
 	// original send times instead of the relaunch time. Stamped by the
 	// daemon when the message is appended to history; never sent to
 	// providers (request bodies are built from Role/Content only). Zero for
@@ -171,6 +171,19 @@ func NewImageBlock(mediaType, data string) ContentBlock {
 // NewToolUseBlock builds an assistant tool_use block.
 func NewToolUseBlock(id, name string, input map[string]any) ContentBlock {
 	return ContentBlock{Type: BlockToolUse, ID: id, Name: name, Input: input}
+}
+
+// normalizeToolInput guarantees a non-nil object for a tool_use block's input.
+// Every provider API requires `input` to be an object even when the tool takes
+// no arguments; a no-arg call streams in as an empty map, which the
+// `json:"input,omitempty"` tag drops on persist, leaving a nil map after
+// reload. Coercing nil to an empty map at the request boundary keeps the
+// serialized `input` a valid object (`{}`) instead of null/omitted.
+func normalizeToolInput(in map[string]any) map[string]any {
+	if in == nil {
+		return map[string]any{}
+	}
+	return in
 }
 
 // NewToolResultBlock builds a user tool_result block.
